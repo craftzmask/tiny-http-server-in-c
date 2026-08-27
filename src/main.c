@@ -46,10 +46,13 @@ int main() {
 	}
 	
 	printf("Waiting for a client to connect...\n");
-	const int client_addr_len = sizeof(client_addr);
+	int client_addr_len = sizeof(client_addr);
 	
-	accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	const int socket_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
 	printf("Client connected\n");
+
+	const char* buff = "HTTP/1.1 200 OK\r\n\r\n";
+	write(socket_fd, buff, strlen(buff));
 	
 	close(server_fd);
 
