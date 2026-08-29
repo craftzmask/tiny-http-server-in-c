@@ -51,8 +51,34 @@ int main() {
 	const int socket_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
 	printf("Client connected\n");
 
-	const char* buff = "HTTP/1.1 200 OK\r\n\r\n";
-	write(socket_fd, buff, strlen(buff));
+	char buff[1024];
+	char delimiters[] = "\r\n";
+	
+	read(socket_fd, buff, 1024);
+	char *requestLine = strtok(buff, delimiters);
+
+	if (requestLine == NULL) {
+		printf("Cannot read request line\n");
+		return 1;
+	}
+
+	char method[16];
+	char path[256];
+	char version[16];
+
+	if (sscanf(requestLine, "%15s %255s %15s", method, path, version) != 3) {
+		printf("Cannot parse request line\n");
+		return 1;
+	}
+
+	char* resp = NULL;
+	if (strcmp(path, "/") == 0) {
+		resp = "HTTP/1.1 200 OK\r\n\r\n";
+	} else {
+		resp = "HTTP/1.1 404 Not Found\r\n\r\n";
+	}
+
+	write(socket_fd, resp, 1024);
 	
 	close(server_fd);
 
